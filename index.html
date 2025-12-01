@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circus Charlie - Цирк Чарли</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #ffcc00;
+            text-shadow: 0 0 10px #ff9900, 3px 3px 0 #ff3300;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #66ccff;
+            margin-bottom: 20px;
+        }
+
+        .game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+        }
+
+        #gameCanvas {
+            background-color: #0f3460;
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(0, 150, 255, 0.5);
+            display: block;
+            margin: 0 auto;
+            border: 3px solid #ffcc00;
+        }
+
+        .game-ui {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ffcc00;
+        }
+
+        .score-container, .lives-container, .level-container {
+            text-align: center;
+        }
+
+        .ui-title {
+            font-size: 1.2rem;
+            color: #66ccff;
+            margin-bottom: 5px;
+        }
+
+        .ui-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        .lives {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .life {
+            width: 30px;
+            height: 30px;
+            background-color: #ff3333;
+            clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h2 {
+            color: #ffcc00;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .keys {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .key {
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            border: 2px solid #666;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .space-key {
+            width: 200px;
+            margin-top: 10px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        button {
+            background: linear-gradient(to bottom, #ffcc00, #ff9900);
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 5px 0 #cc6600;
+        }
+
+        button:hover {
+            background: linear-gradient(to bottom, #ffdd33, #ffaa00);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #cc6600;
+        }
+
+        .instructions {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 800px;
+            margin-top: 20px;
+            border: 2px solid #66ccff;
+        }
+
+        .instructions h2 {
+            color: #66ccff;
+        }
+
+        .instructions p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .game-info {
+            margin-top: 20px;
+            text-align: center;
+            font-style: italic;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 850px) {
+            .game-ui {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            #gameCanvas {
+                width: 100%;
+                height: auto;
+            }
+        }
+
+        @media (max-width: 500px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .key-row {
+                gap: 10px;
+            }
+            
+            .key {
+                padding: 8px 12px;
+                min-width: 60px;
+            }
+            
+            .space-key {
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>CIRCUS CHARLIE</h1>
+            <div class="subtitle">Цирк Чарли - Klasik Arcade Oyunu</div>
+        </header>
+        
+        <div class="game-ui">
+            <div class="score-container">
+                <div class="ui-title">SKOR</div>
+                <div id="score" class="ui-value">0</div>
+            </div>
+            
+            <div class="lives-container">
+                <div class="ui-title">CANLAR</div>
+                <div class="lives" id="lives">
+                    <!-- Canlar JavaScript ile eklenecek -->
+                </div>
+            </div>
+            
+            <div class="level-container">
+                <div class="ui-title">SEVİYE</div>
+                <div id="level" class="ui-value">1</div>
+            </div>
+        </div>
+        
+        <div class="game-wrapper">
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+        </div>
+        
+        <div class="controls">
+            <h2>KONTROLLER</h2>
+            <div class="keys">
+                <div class="key-row">
+                    <div class="key">SOL OK</div>
+                    <div class="key">SAĞ OK</div>
+                </div>
+                <div class="key-row">
+                    <div class="key">YUKARI OK</div>
+                    <div class="key">AŞAĞI OK</div>
+                </div>
+                <div class="key space-key">BOŞLUK - ZIPLAMA</div>
+            </div>
+            
+            <div class="buttons">
+                <button id="startBtn">OYUNU BAŞLAT</button>
+                <button id="pauseBtn">DURDUR</button>
+                <button id="resetBtn">YENİDEN BAŞLAT</button>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2>NASIL OYNANIR</h2>
+            <p>Circus Charlie, 1984 yılında piyasaya sürülen klasik bir arcade oyunudur. Charlie, sirkteki çeşitli gösterileri tamamlamaya çalışır.</p>
+            <ul>
+                <li><strong>Aslan Atlama:</strong> Aslanların üzerinden zıplayarak geç</li>
+                <li><strong>Trambolin:</strong> Trambolinlerle yükseğe zıpla ve bayrakları topla</li>
+                <li><strong>Cambazlık:</strong> Dengeni koruyarak ip üzerinde yürü</li>
+                <li><strong>Atla Atlama:</strong> Atların üzerinden zıplayarak geç</li>
+                <li><strong>Halka Geçirme:</strong> Ateş halkalarının içinden geç</li>
+            </ul>
+            <p>Engellerden kaçın, bonusları topla ve mümkün olduğunca çok puan kazan!</p>
+        </div>
+        
+        <div class="game-info">
+            <p>Circus Charlie © 1984 Konami. Bu proje eğitim amaçlı HTML5, CSS ve JavaScript ile yeniden oluşturulmuştur.</p>
+        </div>
+    </div>
+
+    <script>
+        // Oyun değişkenleri
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const levelElement = document.getElementById('level');
+        const livesElement = document.getElementById('lives');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Oyun durumu
+        let game = {
+            score: 0,
+            level: 1,
+            lives: 3,
+            isRunning: false,
+            isPaused: false,
+            speed: 5,
+            gravity: 0.5,
+            groundLevel: 350
+        };
+
+        // Charlie karakteri
+        const charlie = {
+            x: 100,
+            y: 350,
+            width: 40,
+            height: 60,
+            velocityY: 0,
+            isJumping: false,
+            color: '#ff3300'
+        };
+
+        // Platformlar
+        const platforms = [
+            { x: 0, y: 350, width: 800, height: 50, color: '#8B4513' },
+            { x: 200, y: 300, width: 100, height: 20, color: '#8B4513' },
+            { x: 400, y: 250, width: 100, height: 20, color: '#8B4513' },
+            { x: 600, y: 300, width: 100, height: 20, color: '#8B4513' }
+        ];
+
+        // Engeller
+        let obstacles = [];
+        
+        // Bonuslar
+        let bonuses = [];
+        
+        // Zıplama durumu
+        let jumpForce = -12;
+
+        // Klavye kontrolleri
+        const keys = {
+            ArrowLeft: false,
+            ArrowRight: false,
+            ArrowUp: false,
+            ArrowDown: false,
+            Space: false
+        };
+
+        // Olay dinleyicileri
+        document.addEventListener('keydown', (e) => {
+            if (e.code in keys) {
+                keys[e.code] = true;
+                e.preventDefault();
+            }
+            
+            // Boşluk tuşu ile zıplama
+            if (e.code === 'Space' && !charlie.isJumping && game.isRunning) {
+                charlie.velocityY = jumpForce;
+                charlie.isJumping = true;
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.code in keys) {
+                keys[e.code] = false;
+                e.preventDefault();
+            }
+        });
+
+        // Buton olayları
+        startBtn.addEventListener('click', startGame);
+        pauseBtn.addEventListener('click', togglePause);
+        resetBtn.addEventListener('click', resetGame);
+
+        // Canları göster
+        function renderLives() {
+            livesElement.innerHTML = '';
+            for (let i = 0; i < game.lives; i++) {
+                const life = document.createElement('div');
+                life.className = 'life';
+                livesElement.appendChild(life);
+            }
+        }
+
+        // Oyunu başlat
+        function startGame() {
+            if (!game.isRunning) {
+                game.isRunning = true;
+                game.isPaused = false;
+                startBtn.textContent = 'OYUN DEVAM EDİYOR';
+                startBtn.disabled = true;
+                resetBtn.disabled = false;
+                
+                // Başlangıç engelleri ve bonusları oluştur
+                createInitialElements();
+                
+                // Oyun döngüsünü başlat
+                gameLoop();
+            }
+        }
+
+        // Oyunu durdur/devam ettir
+        function togglePause() {
+            if (game.isRunning) {
+                game.isPaused = !game.isPaused;
+                pauseBtn.textContent = game.isPaused ? 'DEVAM ET' : 'DURDUR';
+            }
+        }
+
+        // Oyunu sıfırla
+        function resetGame() {
+            game.score = 0;
+            game.level = 1;
+            game.lives = 3;
+            game.speed = 5;
+            game.isRunning = false;
+            game.isPaused = false;
+            
+            charlie.x = 100;
+            charlie.y = 350;
+            charlie.velocityY = 0;
+            charlie.isJumping = false;
+            
+            obstacles = [];
+            bonuses = [];
+            
+            scoreElement.textContent = '0';
+            levelElement.textContent = '1';
+            renderLives();
+            
+            startBtn.textContent = 'OYUNU BAŞLAT';
+            startBtn.disabled = false;
+            pauseBtn.textContent = 'DURDUR';
+            
+            // Ekranı temizle
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawBackground();
+            drawCharlie();
+        }
+
+        // Başlangıç engelleri ve bonusları oluştur
+        function createInitialElements() {
+            // Engeller
+            obstacles = [
+                { x: 300, y: 310, width: 40, height: 40, type: 'lion', color: '#ff9900' },
+                { x: 500, y: 260, width: 40, height: 40, type: 'ball', color: '#ff3333' },
+                { x: 700, y: 310, width: 40, height: 40, type: 'lion', color: '#ff9900' }
+            ];
+            
+            // Bonuslar
+            bonuses = [
+                { x: 250, y: 200, width: 20, height: 20, type: 'flag', color: '#ffcc00', collected: false },
+                { x: 450, y: 150, width: 20, height: 20, type: 'flag', color: '#ffcc00', collected: false },
+                { x: 650, y: 200, width: 20, height: 20, type: 'flag', color: '#ffcc00', collected: false }
+            ];
+        }
+
+        // Arka plan çiz
+        function drawBackground() {
+            // Gökyüzü
+            ctx.fillStyle = '#0f3460';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Yıldızlar
+            ctx.fillStyle = '#ffffff';
+            for (let i = 0; i < 50; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * 150;
+                const size = Math.random() * 2 + 1;
+                ctx.fillRect(x, y, size, size);
+            }
+            
+            // Sirk çadırı
+            ctx.fillStyle = '#ff3333';
+            ctx.beginPath();
+            ctx.moveTo(400, 100);
+            ctx.lineTo(200, 200);
+            ctx.lineTo(600, 200);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.fillStyle = '#ff6666';
+            ctx.fillRect(300, 200, 200, 150);
+            
+            // Bayraklar
+            ctx.fillStyle = '#ffcc00';
+            for (let i = 0; i < 5; i++) {
+                ctx.fillRect(320 + i * 40, 180, 5, 20);
+                ctx.beginPath();
+                ctx.moveTo(325 + i * 40, 180);
+                ctx.lineTo(340 + i * 40, 175);
+                ctx.lineTo(325 + i * 40, 170);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        // Platformları çiz
+        function drawPlatforms() {
+            platforms.forEach(platform => {
+                ctx.fillStyle = platform.color;
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                
+                // Platform kenarlığı
+                ctx.strokeStyle = '#5D2906';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+            });
+        }
+
+        // Charlie'yi çiz
+        function drawCharlie() {
+            // Charlie'nin vücudu
+            ctx.fillStyle = charlie.color;
+            ctx.fillRect(charlie.x, charlie.y, charlie.width, charlie.height);
+            
+            // Charlie'nin kafası
+            ctx.fillStyle = '#ff9966';
+            ctx.beginPath();
+            ctx.arc(charlie.x + charlie.width/2, charlie.y - 10, 15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Charlie'nin şapkası
+            ctx.fillStyle = '#ffcc00';
+            ctx.fillRect(charlie.x + 5, charlie.y - 25, 30, 10);
+            ctx.fillRect(charlie.x + 15, charlie.y - 35, 10, 10);
+            
+            // Charlie'nin yüzü
+            ctx.fillStyle = '#000';
+            ctx.fillRect(charlie.x + charlie.width/2 - 5, charlie.y - 15, 3, 3); // Sol göz
+            ctx.fillRect(charlie.x + charlie.width/2 + 2, charlie.y - 15, 3, 3); // Sağ göz
+            
+            // Charlie'nin kolları ve bacakları
+            ctx.fillStyle = charlie.color;
+            ctx.fillRect(charlie.x - 5, charlie.y + 10, 5, 20); // Sol kol
+            ctx.fillRect(charlie.x + charlie.width, charlie.y + 10, 5, 20); // Sağ kol
+            ctx.fillRect(charlie.x + 5, charlie.y + charlie.height, 10, 20); // Sol bacak
+            ctx.fillRect(charlie.x + charlie.width - 15, charlie.y + charlie.height, 10, 20); // Sağ bacak
+        }
+
+        // Engelleri çiz
+        function drawObstacles() {
+            obstacles.forEach(obstacle => {
+                ctx.fillStyle = obstacle.color;
+                
+                if (obstacle.type === 'lion') {
+                    // Aslan çiz
+                    ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                    
+                    // Aslan yelesi
+                    ctx.fillStyle = '#ffcc00';
+                    for (let i = 0; i < 5; i++) {
+                        ctx.beginPath();
+                        ctx.arc(obstacle.x + 5 + i * 8, obstacle.y - 5, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    
+                    // Aslan yüzü
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(obstacle.x + 10, obstacle.y + 10, 5, 5); // Göz
+                    ctx.fillRect(obstacle.x + 25, obstacle.y + 10, 5, 5); // Göz
+                    
+                } else if (obstacle.type === 'ball') {
+                    // Top çiz
+                    ctx.beginPath();
+                    ctx.arc(obstacle.x + obstacle.width/2, obstacle.y + obstacle.height/2, obstacle.width/2, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Top deseni
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(obstacle.x + obstacle.width/2, obstacle.y + obstacle.height/2, obstacle.width/3, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            });
+        }
+
+        // Bonusları çiz
+        function drawBonuses() {
+            bonuses.forEach(bonus => {
+                if (!bonus.collected) {
+                    ctx.fillStyle = bonus.color;
+                    
+                    if (bonus.type === 'flag') {
+                        // Bayrak çiz
+                        ctx.fillRect(bonus.x, bonus.y, 5, 20); // Bayrak direği
+                        ctx.beginPath();
+                        ctx.moveTo(bonus.x + 5, bonus.y);
+                        ctx.lineTo(bonus.x + 20, bonus.y + 5);
+                        ctx.lineTo(bonus.x + 5, bonus.y + 10);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+            });
+        }
+
+        // Çarpışma tespiti
+        function checkCollisions() {
+            // Engellerle çarpışma
+            obstacles.forEach(obstacle => {
+                if (charlie.x < obstacle.x + obstacle.width &&
+                    charlie.x + charlie.width > obstacle.x &&
+                    charlie.y < obstacle.y + obstacle.height &&
+                    charlie.y + charlie.height > obstacle.y) {
+                    
+                    // Çarpışma oldu
+                    game.lives--;
+                    renderLives();
+                    
+                    // Charlie'yi başlangıç konumuna getir
+                    charlie.x = 100;
+                    charlie.y = 350;
+                    charlie.velocityY = 0;
+                    charlie.isJumping = false;
+                    
+                    // Can kalmadıysa oyunu bitir
+                    if (game.lives <= 0) {
+                        gameOver();
+                    }
+                }
+            });
+            
+            // Bonus toplama
+            bonuses.forEach(bonus => {
+                if (!bonus.collected &&
+                    charlie.x < bonus.x + bonus.width &&
+                    charlie.x + charlie.width > bonus.x &&
+                    charlie.y < bonus.y + bonus.height &&
+                    charlie.y + charlie.height > bonus.y) {
+                    
+                    bonus.collected = true;
+                    game.score += 100;
+                    scoreElement.textContent = game.score;
+                    
+                    // Her 500 puanda bir seviye atla
+                    if (game.score % 500 === 0) {
+                        game.level++;
+                        levelElement.textContent = game.level;
+                        game.speed += 1; // Hızı artır
+                    }
+                }
+            });
+        }
+
+        // Oyun bitti
+        function gameOver() {
+            game.isRunning = false;
+            startBtn.textContent = 'OYUNU BAŞLAT';
+            startBtn.disabled = false;
+            
+            // Oyun bitti mesajı
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.font = 'bold 48px Arial';
+            ctx.fillStyle = '#ff3333';
+            ctx.textAlign = 'center';
+            ctx.fillText('OYUN BİTTİ!', canvas.width/2, canvas.height/2 - 50);
+            
+            ctx.font = 'bold 32px Arial';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`Skor: ${game.score}`, canvas.width/2, canvas.height/2 + 10);
+            ctx.fillText(`Seviye: ${game.level}`, canvas.width/2, canvas.height/2 + 50);
+        }
+
+        // Güncelleme fonksiyonu
+        function update() {
+            // Charlie'yi hareket ettir
+            if (keys.ArrowLeft && charlie.x > 0) {
+                charlie.x -= 7;
+            }
+            
+            if (keys.ArrowRight && charlie.x + charlie.width < canvas.width) {
+                charlie.x += 7;
+            }
+            
+            // Yerçekimi uygula
+            charlie.velocityY += game.gravity;
+            charlie.y += charlie.velocityY;
+            
+            // Zemin ve platform çarpışması
+            let onGround = false;
+            
+            // Ana zemin
+            if (charlie.y + charlie.height > game.groundLevel) {
+                charlie.y = game.groundLevel - charlie.height;
+                charlie.velocityY = 0;
+                charlie.isJumping = false;
+                onGround = true;
+            }
+            
+            // Platformlar
+            platforms.forEach(platform => {
+                if (charlie.x < platform.x + platform.width &&
+                    charlie.x + charlie.width > platform.x &&
+                    charlie.y + charlie.height > platform.y &&
+                    charlie.y + charlie.height < platform.y + 20 &&
+                    charlie.velocityY > 0) {
+                    
+                    charlie.y = platform.y - charlie.height;
+                    charlie.velocityY = 0;
+                    charlie.isJumping = false;
+                    onGround = true;
+                }
+            });
+            
+            // Eğer zeminde değilse, zıplıyor demektir
+            if (!onGround) {
+                charlie.isJumping = true;
+            }
+            
+            // Engelleri hareket ettir
+            obstacles.forEach(obstacle => {
+                obstacle.x -= game.speed;
+                
+                // Engeller ekranın dışına çıktıysa, yeniden konumlandır
+                if (obstacle.x + obstacle.width < 0) {
+                    obstacle.x = canvas.width + Math.random() * 200;
+                    obstacle.y = 260 + Math.random() * 90;
+                }
+            });
+            
+            // Bonusları hareket ettir
+            bonuses.forEach(bonus => {
+                if (!bonus.collected) {
+                    bonus.x -= game.speed;
+                    
+                    // Bonuslar ekranın dışına çıktıysa, yeniden konumlandır
+                    if (bonus.x + bonus.width < 0) {
+                        bonus.x = canvas.width + Math.random() * 300;
+                        bonus.y = 150 + Math.random() * 100;
+                        bonus.collected = false;
+                    }
+                }
+            });
+            
+            // Çarpışmaları kontrol et
+            checkCollisions();
+        }
+
+        // Çizim fonksiyonu
+        function draw() {
+            // Ekranı temizle
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Arka planı çiz
+            drawBackground();
+            
+            // Platformları çiz
+            drawPlatforms();
+            
+            // Engelleri çiz
+            drawObstacles();
+            
+            // Bonusları çiz
+            drawBonuses();
+            
+            // Charlie'yi çiz
+            drawCharlie();
+            
+            // Skoru ekranda göster
+            ctx.font = 'bold 20px Arial';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Skor: ${game.score}`, 20, 30);
+            ctx.fillText(`Seviye: ${game.level}`, 20, 60);
+            ctx.fillText(`Can: ${game.lives}`, 20, 90);
+        }
+
+        // Oyun döngüsü
+        function gameLoop() {
+            if (!game.isRunning || game.isPaused) return;
+            
+            update();
+            draw();
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Sayfa yüklendiğinde canları render et
+        window.onload = function() {
+            renderLives();
+            drawBackground();
+            drawPlatforms();
+            drawCharlie();
+        };
+    </script>
+</body>
+</html>
